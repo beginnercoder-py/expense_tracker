@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Expense Tracker</h1>
+    <form method="get">
+      <label>Month <input type="month" name="month" value="{{ month }}" onchange="this.form.submit()"></label>
+    </form>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      {{ session.username }} <button>Log out</button>
+    </form>
+  </header>
+  {% for message in get_flashed_messages() %}<p class="alert">{{ message }}</p>{% endfor %}
+
+  <section class="totals">
+    <div>Income<b class="in">{{ income|money }}</b></div>
+    <div>Expenses<b class="out">{{ expense|money }}</b></div>
+    <div>Balance<b>{{ (income - expense)|money }}</b></div>
+  </section>
+
+  <section>
+    <h2>Add income or expense</h2>
+    <form method="post" action="{{ url_for('add') }}" class="add">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <select name="type" id="type" aria-label="Type">
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+      <select name="category" id="category" aria-label="Category"></select>
+      <input type="number" name="amount" step="0.01" min="0.01" placeholder="Amount (₹)" required>
+      <input type="date" name="date" value="{{ today }}" required aria-label="Date">
+      <input name="note" maxlength="100" placeholder="Note (optional)">
+      <button>Add</button>
+    </form>
+  </section>
+
+  <div class="charts">
+    <section><h2>Expenses by category</h2><canvas id="pie"></canvas>
+      {% if not charts.amounts %}<p>No expenses this month yet.</p>{% endif %}</section>
+    <section><h2>Last 6 months</h2><canvas id="bar"></canvas></section>
+  </div>
+
+  <section class="scroll">
+    <h2>Transactions</h2>
+    <table>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.date }}</td><td>{{ r.category }}</td><td>{{ r.note }}</td>
+        <td class="{{ 'in' if r.type == 'income' else 'out' }}">{{ '+' if r.type == 'income' else '-' }}{{ r.amount|money }}</td>
+        <td><form method="post" action="{{ url_for('delete', item_id=r._id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="month" value="{{ month }}">
+          <button class="delete">Delete</button>
+        </form></td>
+      </tr>
+      {% else %}
+      <tr><td>Nothing recorded for this month.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script>
+    const categories = {{ categories|tojson }};
+    const data = {{ charts|tojson }};
+
+    // Show the categories that match the chosen type
+    const type = document.getElementById("type");
+    const category = document.getElementById("category");
+    const fill = () => category.replaceChildren(...categories[type.value].map((c) => new Option(c)));
+    type.addEventListener("change", fill);
+    fill();
+
+    new Chart(document.getElementById("pie"), {
+      type: "doughnut",
+      data: { labels: data.categories, datasets: [{ data: data.amounts }] },
+    });
+    new Chart(document.getElementById("bar"), {
+      type: "bar",
+      data: {
+        labels: data.months,
+        datasets: [
+          { label: "Income", data: data.income, backgroundColor: "#1f9d68" },
+          { label: "Expense", data: data.expense, backgroundColor: "#d9534f" },
+        ],
+      },
+    });
+  </script>
+</body>
+</html>

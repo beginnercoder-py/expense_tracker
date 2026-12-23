@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; background: #f2f4f8; color: #1d2433; max-width: 900px; margin: auto; padding: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+section, .totals div { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px #0001; }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; background: none; box-shadow: none; padding: 0; margin: 0; }
+.totals b { display: block; font-size: 1.5rem; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.add { display: flex; flex-wrap: wrap; gap: 8px; }
+input, select, button { padding: 9px; border: 1px solid #ccd2dd; border-radius: 8px; font: inherit; }
+button { background: #3b5bdb; color: #fff; border: 0; cursor: pointer; }
+.delete { background: #eef0f4; color: #a32b27; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 8px; border-bottom: 1px solid #eee; }
+.in { color: #147a50; } .out { color: #b3302c; }
+.alert { background: #ffe3e3; padding: 10px; border-radius: 8px; }
+.auth { max-width: 360px; margin: 10vh auto; } .auth form { display: grid; gap: 10px; margin-bottom: 12px; }
